@@ -54,6 +54,9 @@ class HTMLPurifier_ChildDef_List extends HTMLPurifier_ChildDef
 
         $current_li = null;
 
+        // the li into which nodes were tucked
+        $tucked_into = array();
+
         foreach ($children as $node) {
             if (!empty($node->is_whitespace)) {
                 $result[] = $node;
@@ -79,8 +82,28 @@ class HTMLPurifier_ChildDef_List extends HTMLPurifier_ChildDef
                 }
                 $current_li->children[] = $node;
                 $current_li->empty = false; // XXX fascinating! Check for this error elsewhere ToDo
+                if (end($tucked_into) !== $current_li) {
+                    $tucked_into[] = $current_li;
+                }
             }
         }
+
+        // FixNesting validates the children of an li before the list, so
+        // what was tucked into an li above has not been validated against
+        // the content model of li yet.  MakeWellFormed does not keep
+        // every element that li does not allow out of the list: it does
+        // not check the context of empty elements such as col.
+        $li_def = $config->getHTMLDefinition()->info['li'];
+        foreach ($tucked_into as $li) {
+            $li_children = $li_def->child->validateChildren($li->children, $config, $context);
+            if ($li_children === false) {
+                $li_children = array();
+            }
+            if ($li_children !== true) {
+                $li->children = $li_children;
+            }
+        }
+
         if (empty($result)) {
             return false;
         }

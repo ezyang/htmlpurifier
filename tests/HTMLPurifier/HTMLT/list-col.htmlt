@@ -1,0 +1,5 @@
+--HTML--
+<ol><li>Item</li><col /></ol><ul><col span="2" /></ul>
+--EXPECT--
+<ol><li>Item</li></ol><ul><li></li></ul>
+--# vim: et sw=4 sts=4
