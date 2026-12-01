@@ -49,6 +49,21 @@ class HTMLPurifier_ChildDef_ListTest extends HTMLPurifier_ChildDefHarness
         $this->assertResult('<ul />', '<li><ul /></li>');
     }
 
+    public function testDisallowedElementAtBeginning()
+    {
+        $this->assertResult('<col />', '<li></li>');
+    }
+
+    public function testDisallowedElementAfterLi()
+    {
+        $this->assertResult('<li>Foo</li><col />', '<li>Foo</li>');
+    }
+
+    public function testDisallowedElementBetweenText()
+    {
+        $this->assertResult('a<col />b', '<li>ab</li>');
+    }
+
 }
 
 // vim: et sw=4 sts=4
