@@ -33,6 +33,12 @@ class HTMLPurifier_AttrDef_CSS_ColorTest extends HTMLPurifier_AttrDefHarness
         $this->assertDef('hsla(154,87%,21%,0.4)');
         $this->assertDef('hsla(45,94.3%,4.1%,0.7)', 'hsla(45,94.3%,4.1%,0.7)'); // decimals okay
 
+        // function names are case-insensitive
+        $this->assertDef('RGB(255, 0, 0)', 'rgb(255,0,0)');
+        $this->assertDef('Rgba(100%,0%,0%,0.4)', 'rgba(100%,0%,0%,0.4)');
+        $this->assertDef('HSL(275,45%,81%)', 'hsl(275,45%,81%)');
+        $this->assertDef('HSLA(154,87%,21%,0.4)', 'hsla(154,87%,21%,0.4)');
+
         $this->assertDef('#G00', false);
         $this->assertDef('cmyk(40, 23, 43, 23)', false);
         $this->assertDef('rgb(0%, 23, 68%)', false); // no mixed type
