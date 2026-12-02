@@ -13,6 +13,8 @@ class HTMLPurifier_AttrDef_CSS_BorderTest extends HTMLPurifier_AttrDefHarness
         $this->assertDef('solid red', 'solid #FF0000');
         $this->assertDef('1px solid #000');
         $this->assertDef('1px solid rgb(0, 0, 0)', '1px solid rgb(0,0,0)');
+        $this->assertDef('1px solid RGB(0, 0, 0)', '1px solid rgb(0,0,0)');
+        $this->assertDef('1px solid HSLA(10, 20%, 30%, 0.5)', '1px solid hsla(10,20%,30%,0.5)');
 
     }
 

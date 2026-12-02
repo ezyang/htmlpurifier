@@ -39,14 +39,14 @@ class HTMLPurifier_AttrDef_CSS_Color extends HTMLPurifier_AttrDef
             return $colors[$lower];
         }
 
-        if (preg_match('#(rgb|rgba|hsl|hsla)\(#', $color, $matches) === 1) {
+        if (preg_match('#(rgb|rgba|hsl|hsla)\(#i', $color, $matches) === 1) {
             $length = strlen($color);
             if (strpos($color, ')') !== $length - 1) {
                 return false;
             }
 
-            // get used function : rgb, rgba, hsl or hsla
-            $function = $matches[1];
+            // get used function : rgb, rgba, hsl or hsla (case-insensitive)
+            $function = strtolower($matches[1]);
 
             $parameters_size = 3;
             $alpha_channel = false;
@@ -75,7 +75,7 @@ class HTMLPurifier_AttrDef_CSS_Color extends HTMLPurifier_AttrDef
                 $allow_different_types = true;
             }
 
-            $values = trim(str_replace($function, '', $color), ' ()');
+            $values = trim(str_ireplace($function, '', $color), ' ()');
 
             $parts = explode(',', $values);
             if (count($parts) !== $parameters_size) {
