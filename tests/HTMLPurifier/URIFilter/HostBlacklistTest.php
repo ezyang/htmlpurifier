@@ -22,6 +22,26 @@ class HTMLPurifier_URIFilter_HostBlacklistTest extends HTMLPurifier_URIFilterHar
         $this->assertFiltering('http://example.comcast.com', false);
     }
 
+    public function testRejectBlacklistedHostMixedCase()
+    {
+        $this->config->set('URI.HostBlacklist', 'example.com');
+        $this->assertFiltering('http://EXAMPLE.COM', false);
+        $this->assertFiltering('http://eXaMpLe.CoM', false);
+        $this->assertFiltering('http://SUB.EXAMPLE.COM', false);
+    }
+
+    public function testRejectBlacklistedHostMixedCaseBlacklist()
+    {
+        $this->config->set('URI.HostBlacklist', 'EXAMPLE.COM');
+        $this->assertFiltering('http://example.com', false);
+    }
+
+    public function testPreserveNonBlacklistedHostMixedCase()
+    {
+        $this->config->set('URI.HostBlacklist', 'example.com');
+        $this->assertFiltering('http://GOOGLE.COM');
+    }
+
     public function testPreserveNonBlacklistedHost()
     {
         $this->config->set('URI.HostBlacklist', 'example.com');
