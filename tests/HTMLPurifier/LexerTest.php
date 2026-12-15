@@ -490,6 +490,25 @@ class HTMLPurifier_LexerTest extends HTMLPurifier_Harness
         }
     }
 
+    public function test_tokenizeHTML_ampersandInCdataElement_PH5P()
+    {
+        if (!class_exists('DOMDocument')) return;
+        $lexer = new HTMLPurifier_Lexer_PH5P();
+        // A "&" inside a CDATA element (xmp, iframe, noembed, noframes,
+        // style) used to make the tokenizer loop without advancing,
+        // allocating memory until the process was killed.
+        $result = $lexer->tokenizeHTML('<xmp>a & b</xmp>', $this->config, $this->context);
+        $text = '';
+        foreach ($result as $token) {
+            if ($token instanceof HTMLPurifier_Token_Text) {
+                $text .= $token->data;
+            }
+        }
+        $this->assertIdentical('a & b', $text);
+        // PH5P falls back to DirectLex when it fails; make sure it did not.
+        $this->assertFalse($this->context->exists('PH5PError'));
+    }
+
     public function test_tokenizeHTML_unescapedQuote()
     {
         $this->assertTokenization(
