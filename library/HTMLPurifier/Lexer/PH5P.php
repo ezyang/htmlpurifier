@@ -598,7 +598,10 @@ class HTML5
             THIS DIFFERS GREATLY FROM THE SPEC: Get as many character that
             otherwise would also be treated as a character token and emit it
             as a single character token. Stay in the data state. */
-            $len = strcspn($this->data, '<&', $this->char);
+            // Always consume at least the current character: a "&" in the
+            // CDATA content model ends up here too, and a zero-length run
+            // would never advance.
+            $len = 1 + strcspn($this->data, '<&', $this->char + 1);
             $char = substr($this->data, $this->char, $len);
             $this->char += $len - 1;
 
