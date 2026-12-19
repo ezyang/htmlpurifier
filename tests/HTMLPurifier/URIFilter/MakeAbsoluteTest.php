@@ -32,6 +32,17 @@ class HTMLPurifier_URIFilter_MakeAbsoluteTest extends HTMLPurifier_URIFilterHarn
         $this->assertFiltering('?q=s#frag', 'http://example.com/foo/bar.html?q=s#frag');
     }
 
+    public function testFilterFragmentOnly()
+    {
+        $this->assertFiltering('#top', 'http://example.com/foo/bar.html?q=s#top');
+    }
+
+    public function testFilterFragmentOnlyWithoutBaseQuery()
+    {
+        $this->setBase('http://example.com/foo/bar.html');
+        $this->assertFiltering('#top', 'http://example.com/foo/bar.html#top');
+    }
+
     public function testPreserveAltScheme()
     {
         $this->assertFiltering('mailto:bob@example.com');
