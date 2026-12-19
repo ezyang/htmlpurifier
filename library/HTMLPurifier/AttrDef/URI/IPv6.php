@@ -53,10 +53,11 @@ class HTMLPurifier_AttrDef_URI_IPv6 extends HTMLPurifier_AttrDef_URI_IPv4
             return false;
         } elseif ($c == 2) {
             list($first, $second) = $aIP;
-            $first = explode(':', $first);
-            $second = explode(':', $second);
+            $first = $first === '' ? array() : explode(':', $first);
+            $second = $second === '' ? array() : explode(':', $second);
 
-            if (count($first) + count($second) > 8) {
+            // :: stands for at least one group of zeros
+            if (count($first) + count($second) > 7) {
                 return false;
             }
 
@@ -78,7 +79,7 @@ class HTMLPurifier_AttrDef_URI_IPv6 extends HTMLPurifier_AttrDef_URI_IPv4
 
         //      All the pieces should be 16-bit hex strings. Are they?
         foreach ($aIP as $piece) {
-            if (!preg_match('#^[0-9a-fA-F]{4}$#s', sprintf('%04s', $piece))) {
+            if (strlen($piece) > 4 || !ctype_xdigit($piece)) {
                 return false;
             }
         }

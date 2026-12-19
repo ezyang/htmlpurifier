@@ -36,6 +36,15 @@ class HTMLPurifier_AttrDef_URI_IPv6Test extends HTMLPurifier_AttrDefHarness
         $this->assertDef('FF01::101::2', false); //multicast, compressed
         $this->assertDef('', false); // nothing
 
+        $this->assertDef('1:2:3:4::5:6:7:8', false); // :: with eight other groups
+        $this->assertDef('2001:DB8::8:800:200C:', false); // empty last group
+        $this->assertDef(':2001:DB8::8:800:200C', false); // empty first group
+        $this->assertDef('2001:DB8:0:0:8:800:200C:', false); // empty group, no ::
+        $this->assertDef(':::1', false); // three colons
+        $this->assertDef('1:::2', false); // three colons
+        $this->assertDef('1::2:3:4:5:6:7', '1::2:3:4:5:6:7'); // :: for one group
+        $this->assertDef('1:2:3:4:5:6:7::', '1:2:3:4:5:6:7::'); // :: for one group
+
     }
 
 }
