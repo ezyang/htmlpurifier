@@ -21,6 +21,15 @@ class HTMLPurifier_Filter_ExtractStyleBlocksTest extends HTMLPurifier_Harness
         );
     }
 
+    public function test_tokenizeHTML_extractStyleBlocks_openingTagInComment()
+    {
+        $this->config->set('Filter.ExtractStyleBlocks', true);
+        $purifier = new HTMLPurifier($this->config);
+        $result = $purifier->purify('<!-- <style> --><style>div {font-size:12px;}</style><div>some text</div>');
+        $this->assertIdentical($result, '<div>some text</div>');
+        $this->assertIdentical($purifier->context->get('StyleBlocks'), array("div {\nfont-size:12px\n}"));
+    }
+
     public function assertExtractStyleBlocks($html, $expect = true, $styles = array())
     {
         $filter = new HTMLPurifier_Filter_ExtractStyleBlocks(); // disable cleaning
@@ -65,6 +74,51 @@ class HTMLPurifier_Filter_ExtractStyleBlocksTest extends HTMLPurifier_Harness
           "Alas<styled>Awesome</styled>\n<style>foo</style> Trendy!",
           "Alas<styled>Awesome</styled>\n Trendy!",
           array('foo')
+        );
+    }
+
+    public function test_extractStyleBlocks_openingTagInComment()
+    {
+        $this->assertExtractStyleBlocks(
+          "<!-- <style> -->\n<style>foo</style>\n<div>text</div>",
+          "<!-- <style> -->\n\n<div>text</div>",
+          array('foo')
+        );
+    }
+
+    public function test_extractStyleBlocks_blockInComment()
+    {
+        $this->assertExtractStyleBlocks(
+          "<!-- a - b -- c\n<style>1</style> -->NOP<style>2</style>",
+          "<!-- a - b -- c\n<style>1</style> -->NOP",
+          array('2')
+        );
+    }
+
+    public function test_extractStyleBlocks_blockBetweenComments()
+    {
+        $this->assertExtractStyleBlocks(
+          '<!--[if !mso]><!--><style>1</style><!--<![endif]--><style>2</style><!----><style>3</style><!--><style>4</style>',
+          '<!--[if !mso]><!--><!--<![endif]--><!----><!-->',
+          array('1', '2', '3', '4')
+        );
+    }
+
+    public function test_extractStyleBlocks_commentInBlock()
+    {
+        $this->assertExtractStyleBlocks(
+          '<style><!-- foo --></style>NOP<style>bar</style>',
+          'NOP',
+          array('<!-- foo -->', 'bar')
+        );
+    }
+
+    public function test_extractStyleBlocks_unclosedComment()
+    {
+        $this->assertExtractStyleBlocks(
+          '<style>1</style>NOP<!-- <style>2</style>',
+          'NOP<!-- <style>2</style>',
+          array('1')
         );
     }
 
@@ -280,6 +334,12 @@ text-align:center
     {
         $goo = str_repeat("a", 1000000); // 1M to trigger, sometimes it's less!
         $this->assertExtractStyleBlocks("<style></style>" . $goo, $goo, array(''));
+    }
+
+    public function test_extractStyleBlocks_backtrackingInComment()
+    {
+        $goo = '<!--' . str_repeat("a", 1000000) . '-->';
+        $this->assertExtractStyleBlocks($goo . "<style></style>", $goo, array(''));
     }
 
 }

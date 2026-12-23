@@ -111,7 +111,16 @@ class HTMLPurifier_Filter_ExtractStyleBlocks extends HTMLPurifier_Filter
         // <style>foo</style>  <style>bar</style>
         // we must not grab foo</style>  <style>bar
         $html = (string) $html;
-        $html = preg_replace_callback('#<style(?:\s.*)?>(.*)<\/style>#isU', array($this, 'styleCallback'), $html);
+        // Skip comments, otherwise a <style> that is only mentioned in one is
+        // taken for the start of a block. Like in the lexers, an unclosed
+        // comment extends to the end of the document. The quantifiers are
+        // possessive so that a long comment doesn't hit the backtrack limit.
+        $comment = '<!(?=--)(?:-(?!->)[^-]*+)*+(?:-->|\z)(*SKIP)(*FAIL)';
+        $html = preg_replace_callback(
+            '#' . $comment . '|<style(?:\s.*)?>(.*)<\/style>#isU',
+            array($this, 'styleCallback'),
+            $html
+        );
         $style_blocks = $this->_styleMatches;
         $this->_styleMatches = array(); // reset
         $context->register('StyleBlocks', $style_blocks); // $context must not be reused
