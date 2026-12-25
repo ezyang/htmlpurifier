@@ -38,6 +38,18 @@ class HTMLPurifier_AttrDef_URI_HostTest extends HTMLPurifier_AttrDefHarness
         $this->assertDef('f-.top', false);
         $this->assertDef('1a');
 
+        // all-numeric top labels are forbidden by RFC 3696 (and invalid IPv4 must not fall through)
+        $this->assertDef('123', false);
+        $this->assertDef('123.', false);
+        $this->assertDef('foo.123', false);
+        $this->assertDef('foo.123.', false);
+        $this->assertDef('127.1', false);
+        $this->assertDef('2130706433', false);
+        $this->assertDef('300.300.300.300', false);
+        $this->assertDef('1.2.3.256', false);
+        $this->assertDef('127.0.0.1.', false);
+        $this->assertDef('foo.1-2');
+
         $this->assertDef("\xE4\xB8\xAD\xE6\x96\x87.com.cn", 'xn--fiq228c.com.cn', true);
 
     }
@@ -50,6 +62,9 @@ class HTMLPurifier_AttrDef_URI_HostTest extends HTMLPurifier_AttrDefHarness
         $this->config->set('Core.EnableIDNA', true);
         $this->assertDef("\xE4\xB8\xAD\xE6\x96\x87.com.cn", "xn--fiq228c.com.cn");
         $this->assertDef("faß.de", "xn--fa-hia.de");
+        $this->assertDef("faß.123", false); // all-numeric top label after IDNA
+        $this->assertDef("foo.\xEF\xBC\x91\xEF\xBC\x92\xEF\xBC\x93", false); // fullwidth digits normalize to numeric TLD
+        $this->assertDef("example.\xD1\x80\xD1\x84", "example.xn--p1ai");
         $this->assertDef("\xe2\x80\x85.com", false); // rejected
     }
 

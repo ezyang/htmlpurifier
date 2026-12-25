@@ -83,10 +83,12 @@ class HTMLPurifier_AttrDef_URI_Host extends HTMLPurifier_AttrDef
         //      side condition: not all numeric
         $toplabel = "$an(?:$and*$an)?";
         // hostname    = *( domainlabel "." ) toplabel [ "." ]
-        if (preg_match("/^(?:$domainlabel\.)*($toplabel)\.?$/i", $string, $matches)) {
+        $hostname = "/^(?:$domainlabel\.)*($toplabel)\.?$/i";
+        if (preg_match($hostname, $string, $matches)) {
             if (!ctype_digit($matches[1])) {
                 return $string;
             }
+            return false;
         }
 
         // PHP 5.3 and later support this functionality natively
@@ -126,8 +128,10 @@ class HTMLPurifier_AttrDef_URI_Host extends HTMLPurifier_AttrDef
             }
         }
         // Try again
-        if (preg_match("/^($domainlabel\.)*$toplabel\.?$/i", $string)) {
-            return $string;
+        if ($string !== false && preg_match($hostname, $string, $matches)) {
+            if (!ctype_digit($matches[1])) {
+                return $string;
+            }
         }
         return false;
     }
