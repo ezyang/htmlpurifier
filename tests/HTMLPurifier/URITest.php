@@ -180,6 +180,11 @@ class HTMLPurifier_URITest extends HTMLPurifier_URIHarness
         $this->assertValidation('http://[2001:0db8:85z3:08d3:1319:8a2e:0370:7334]', '');
     }
 
+    public function test_validate_invalidHostThatLooksLikeIPv4()
+    {
+        $this->assertValidation('http://300.300.300.300', '');
+    }
+
     public function test_validate_removeRedundantScheme()
     {
         $this->assertValidation('http:foo:/:', 'foo%3A/:');
