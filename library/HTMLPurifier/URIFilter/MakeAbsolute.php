@@ -82,6 +82,10 @@ class HTMLPurifier_URIFilter_MakeAbsolute extends HTMLPurifier_URIFilter
         }
         if ($uri->path === '') {
             $uri->path = $this->base->path;
+            // a reference such as "#frag" keeps the query of the base (RFC 3986, section 5.2.2)
+            if (is_null($uri->query)) {
+                $uri->query = $this->base->query;
+            }
         } elseif ($uri->path[0] !== '/') {
             // relative path, needs more complicated processing
             $stack = explode('/', $uri->path);
