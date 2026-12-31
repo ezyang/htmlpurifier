@@ -114,6 +114,11 @@ class HTMLPurifier_UnitConverterTest extends HTMLPurifier_Harness
         $this->assertConversion('444400000000000000000000in', '42660000000000000000000000px');
     }
 
+    public function testRoundingBigNumberUpToAnotherDigit()
+    {
+        $this->assertConversion('8333pc', '100000pt');
+    }
+
     protected function assertSigFig($n, $sigfigs)
     {
         $converter = new HTMLPurifier_UnitConverter();
