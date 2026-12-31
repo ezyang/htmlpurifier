@@ -272,7 +272,8 @@ class HTMLPurifier_UnitConverter
                 // This algorithm partially depends on the standardized
                 // form of numbers that comes out of bcmath.
                 $n = bcadd($n, $neg . '5' . str_repeat('0', $new_log - $sigfigs), 0);
-                $n = substr($n, 0, $sigfigs + strlen($neg)) . str_repeat('0', $new_log - $sigfigs + 1);
+                // count from the end, as rounding up can add a digit (99996 to 100000)
+                $n = substr($n, 0, $sigfigs - $new_log - 1) . str_repeat('0', $new_log - $sigfigs + 1);
             }
             return $n;
         } else {
